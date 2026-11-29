@@ -92,3 +92,18 @@ src/
 - [ ] Dominio definitivo (`src/lib/site.ts`, `public/.well-known/security.txt`).
 - [ ] Logotipos de aliados con autorización.
 - [ ] Revisión legal de privacidad, términos y cookies.
+
+## Monitor de ransomware en local
+
+Con `npm run dev`, abre `http://localhost:3000/monitor-ransomware`. El modo de demostración usa organizaciones ficticias en dos meses para probar el selector.
+
+Para leer alertas publicadas, configura en `.env.local` la ruta absoluta de una copia local del historial JSON del bot (`RANSOMWARE_MONITOR_HISTORY`) y el nombre de usuario o ID del canal de Telegram (`RANSOMWARE_MONITOR_CHANNEL`). Reinicia el servidor de desarrollo. El panel consulta la copia cada diez segundos. Para recibir registros nuevos, hace falta mantener esa copia actualizada. El monitor solo lee las entradas de `sent`.
+
+La cartografía del panel usa datos de Natural Earth. Las banderas proceden de [Flagpedia](https://flagpedia.net/download/icons).
+
+En Vercel, la ruta del feed apunta al archivo JSON público servido por HTTPS
+desde un servicio estático. La ruta de desarrollo puede leer una copia local.
+Las publicaciones públicas se obtienen con `scripts/publish-ransomware-feed.py`.
+El exportador filtra el historial, conserva la última copia válida si falla
+y admite una lista de exclusión de identificadores públicos (uno por línea).
+Los enlaces del canal privado solo aparecen en el entorno local autorizado.
