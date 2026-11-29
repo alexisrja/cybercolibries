@@ -9,11 +9,6 @@ import flagCodes from "./flag-codes.json";
 import styles from "./monitor.module.css";
 
 const countries = new Intl.DisplayNames(["es"], { type: "region" });
-const months = new Intl.DateTimeFormat("es-MX", { month: "long", year: "numeric", timeZone: "UTC" });
-const mexicoMonth = new Intl.DateTimeFormat("sv-SE", {
-  year: "numeric", month: "2-digit", timeZone: "America/Mexico_City",
-});
-
 const displayDate = new Intl.DateTimeFormat("es-MX", {
   day: "2-digit", month: "short", year: "numeric", timeZone: "America/Mexico_City",
 });
@@ -21,11 +16,18 @@ const calendarDate = new Intl.DateTimeFormat("es-MX", {
   day: "2-digit", month: "short", year: "numeric", timeZone: "UTC",
 });
 
-function periodOf(date: string) {
-  return date.length === 10 ? date.slice(0, 7) : mexicoMonth.format(new Date(date));
+const mexicoDay = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Mexico_City" });
+
+function dayOf(date: string) {
+  return date.length === 10 ? date : mexicoDay.format(new Date(date));
 }
 
-const mexicoDay = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Mexico_City" });
+function firstDayOfWindow(today: string) {
+  if (!today) return "";
+  const first = new Date(`${today}T00:00:00Z`);
+  first.setUTCDate(first.getUTCDate() - 29);
+  return first.toISOString().slice(0, 10);
+}
 
 function countryLabel(country: string | null) {
   return country ? countries.of(country) ?? country : "País sin identificar";
@@ -67,7 +69,6 @@ function useAutoScroll(period: string) {
 export function Monitor() {
   const [feed, setFeed] = useState<Feed | null>(null);
   const [failed, setFailed] = useState(false);
-  const [chosenMonth, setChosenMonth] = useState("");
   const [today, setToday] = useState("");
 
   useEffect(() => {
@@ -102,17 +103,15 @@ export function Monitor() {
     };
   }, []);
 
-  const availableMonths = [...new Set(feed?.alerts.map(({ date }) => periodOf(date)))].sort().reverse();
-  const activeMonth = availableMonths.includes(chosenMonth) ? chosenMonth : availableMonths[0] ?? "";
-  const leftRail = useAutoScroll(activeMonth);
-  const rightRail = useAutoScroll(activeMonth);
-  const todaysAlerts = (feed?.alerts ?? []).filter(({ date }) =>
-    (date.length === 10 ? date : mexicoDay.format(new Date(date))) === today,
-  );
+  const firstDay = firstDayOfWindow(today);
+  const leftRail = useAutoScroll(firstDay);
+  const rightRail = useAutoScroll(firstDay);
+  const todaysAlerts = (feed?.alerts ?? []).filter(({ date }) => dayOf(date) === today);
 
   const latest = new Map<string, Alert>();
   for (const alert of feed?.alerts ?? []) {
-    if (periodOf(alert.date) === activeMonth && !latest.has(alert.group)) latest.set(alert.group, alert);
+    const day = dayOf(alert.date);
+    if (day >= firstDay && day <= today && !latest.has(alert.group)) latest.set(alert.group, alert);
   }
   const displayedGroups = [...latest.values()];
   const middle = Math.ceil(displayedGroups.length / 2);
@@ -143,7 +142,7 @@ export function Monitor() {
   }
 
   return (
-    <section data-ransomware-monitor className={styles.monitor} aria-label="Mapa de actividad de ransomware">
+    <section data-ransomware-monitor className={styles.monitor} aria-label="Mapa de actividad de ransomware de los últimos 30 días">
       <div className={styles.shell}>
         <div className={styles.today} aria-label="Presuntas víctimas de hoy">
           <span className={styles.todayLabel}>Presuntas víctimas de hoy</span>
@@ -178,18 +177,7 @@ export function Monitor() {
         </div>
         <div className={styles.stage}>
           <div ref={leftRail} className={styles.cards} tabIndex={left.length ? 0 : undefined} aria-label="Grupos activos, columna izquierda">{cards(left)}</div>
-          <World key={activeMonth} left={left} right={right} toolbar={
-              <div className={styles.toolbar}>
-                {failed && <span role="status">Historial no disponible</span>}
-                <select aria-label="Periodo por mes" value={activeMonth} disabled={!availableMonths.length}
-                  onChange={(event) => setChosenMonth(event.target.value)}>
-                  {!availableMonths.length && <option value="">{feed ? "Sin datos" : "Cargando…"}</option>}
-                  {availableMonths.map((month) => (
-                    <option key={month} value={month}>{months.format(new Date(`${month}-01T00:00:00Z`))}</option>
-                  ))}
-                </select>
-              </div>
-          } />
+          <World key={firstDay} left={left} right={right} feedUnavailable={failed} />
           <div ref={rightRail} className={styles.cards} tabIndex={right.length ? 0 : undefined} aria-label="Grupos activos, columna derecha">{cards(right)}</div>
         </div>
         <footer className={styles.notice} aria-label="Aviso del monitor">

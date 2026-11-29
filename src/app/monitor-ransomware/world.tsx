@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Alert } from "./data";
 import styles from "./monitor.module.css";
 
@@ -22,10 +22,10 @@ function project([lon, lat]: Point): Point {
   return [(lon + 180) / 360 * width, (82 - lat) / 145 * height];
 }
 
-export function World({ left, right, toolbar }: {
+export function World({ left, right, feedUnavailable }: {
   left: Alert[];
   right: Alert[];
-  toolbar: ReactNode;
+  feedUnavailable: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const markers = useRef(new Map<string, Marker>());
@@ -92,7 +92,7 @@ export function World({ left, right, toolbar }: {
     }
 
     const mapCanvas = canvas.current;
-    const world = mapCanvas?.parentElement?.parentElement;
+    const world = mapCanvas?.parentElement;
     const rails = [world?.previousElementSibling, world?.nextElementSibling];
     const points = markers.current;
     function visibleConnections() {
@@ -325,11 +325,10 @@ export function World({ left, right, toolbar }: {
 
   return (
     <div className={styles.world}>
-      {toolbar}
-      <div className={styles.mapViewport}>
-        <canvas ref={canvas} width={width} height={height} role="img" aria-label="Mapa mundial con conexiones de cada grupo al país de su última alerta" />
-        {failed && <p role="status">No se pudo cargar el mapa.</p>}
-      </div>
+      <canvas ref={canvas} width={width} height={height} role="img" aria-label="Mapa mundial con conexiones de cada grupo al país de su última alerta" />
+      {(failed || feedUnavailable) && (
+        <p role="status">{failed ? "No se pudo cargar el mapa." : "Historial no disponible"}</p>
+      )}
     </div>
   );
 }
