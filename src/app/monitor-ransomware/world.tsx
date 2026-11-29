@@ -22,10 +22,11 @@ function project([lon, lat]: Point): Point {
   return [(lon + 180) / 360 * width, (82 - lat) / 145 * height];
 }
 
-export function World({ left, right, feedUnavailable }: {
+export function World({ left, right, feedUnavailable, periodLabel }: {
   left: Alert[];
   right: Alert[];
   feedUnavailable: boolean;
+  periodLabel: string;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const markers = useRef(new Map<string, Marker>());
@@ -326,6 +327,7 @@ export function World({ left, right, feedUnavailable }: {
   return (
     <div className={styles.world}>
       <canvas ref={canvas} width={width} height={height} role="img" aria-label="Mapa mundial con conexiones de cada grupo al país de su última alerta" />
+      {periodLabel && <span className={styles.period}>Periodo mostrado · {periodLabel}</span>}
       {(failed || feedUnavailable) && (
         <p role="status">{failed ? "No se pudo cargar el mapa." : "Historial no disponible"}</p>
       )}

@@ -104,6 +104,10 @@ export function Monitor() {
   }, []);
 
   const firstDay = firstDayOfWindow(today);
+  const periodLabel = firstDay && today ? calendarDate.formatRange(
+    new Date(`${firstDay}T00:00:00Z`),
+    new Date(`${today}T00:00:00Z`),
+  ) : "";
   const leftRail = useAutoScroll(firstDay);
   const rightRail = useAutoScroll(firstDay);
   const todaysAlerts = (feed?.alerts ?? []).filter(({ date }) => dayOf(date) === today);
@@ -177,18 +181,10 @@ export function Monitor() {
         </div>
         <div className={styles.stage}>
           <div ref={leftRail} className={styles.cards} tabIndex={left.length ? 0 : undefined} aria-label="Grupos activos, columna izquierda">{cards(left)}</div>
-          <World key={firstDay} left={left} right={right} feedUnavailable={failed} />
+          <World key={firstDay} left={left} right={right} feedUnavailable={failed} periodLabel={periodLabel} />
           <div ref={rightRail} className={styles.cards} tabIndex={right.length ? 0 : undefined} aria-label="Grupos activos, columna derecha">{cards(right)}</div>
         </div>
         <footer className={styles.notice} aria-label="Aviso del monitor">
-          {firstDay && today && (
-            <p className={styles.period}>
-              Periodo mostrado · {calendarDate.formatRange(
-                new Date(`${firstDay}T00:00:00Z`),
-                new Date(`${today}T00:00:00Z`),
-              )}
-            </p>
-          )}
           <p>
             Monitor educativo con información pública sobre presuntas víctimas.
             CyberColibríes no se responsabiliza por las afirmaciones de terceros ni por el uso de la información.
