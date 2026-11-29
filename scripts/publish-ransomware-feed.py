@@ -39,7 +39,7 @@ def alert_date(raw):
         return None
 
 
-def build_feed(state, excluded):
+def build_feed(state, excluded, public_channel=None):
     sent = state.get("sent") if isinstance(state, dict) else None
     if not isinstance(sent, dict):
         raise ValueError("Invalid history")
@@ -58,9 +58,15 @@ def build_feed(state, excluded):
         country = entry.get("country")
         if not isinstance(country, str) or not re.fullmatch(r"[A-Z]{2}", country):
             country = None
+        message_id = entry.get("telegram_message_id")
+        telegram_url = (
+            f"https://t.me/{public_channel}/{message_id}"
+            if public_channel and type(message_id) is int and message_id > 0
+            else None
+        )
         alerts.append({
             "id": record_id, "victim": victim, "group": group,
-            "country": country, "date": discovered, "telegramUrl": None,
+            "country": country, "date": discovered, "telegramUrl": telegram_url,
         })
     # Sorting by date alone preserves the collector's sequence among same-day records.
     alerts.reverse()
@@ -81,11 +87,15 @@ def main():
     parser.add_argument("--history", type=Path, required=True)
     parser.add_argument("--exclude", type=Path, help="One public alert ID per line")
     parser.add_argument("--output", type=Path, help="Atomically replace the public JSON file")
+    parser.add_argument("--public-telegram-channel", help="Public username of the original destination channel")
     args = parser.parse_args()
+    channel = args.public_telegram_channel
+    if channel and not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{4,31}", channel):
+        parser.error("--public-telegram-channel requires a public Telegram username")
     try:
         state = json.loads(args.history.read_text(encoding="utf-8"))
         excluded = set(args.exclude.read_text(encoding="utf-8").split()) if args.exclude else set()
-        feed = build_feed(state, excluded)
+        feed = build_feed(state, excluded, channel)
         body = json.dumps(feed, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         if len(body) > MAX_FEED_BYTES:
             raise ValueError("Feed exceeds size limit")

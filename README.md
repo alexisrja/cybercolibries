@@ -106,4 +106,4 @@ desde un servicio estático. La ruta de desarrollo puede leer una copia local.
 Las publicaciones públicas se obtienen con `scripts/publish-ransomware-feed.py`.
 El exportador filtra el historial, conserva la última copia válida si falla
 y admite una lista de exclusión de identificadores públicos (uno por línea).
-Los enlaces del canal privado solo aparecen en el entorno local autorizado.
+El exportador incluye enlaces a mensajes solo cuando se configura el nombre público del canal original con `--public-telegram-channel`.
