@@ -29,8 +29,30 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ["lucide-react", "motion"],
   },
+  async rewrites() {
+    if (process.env.VERCEL !== "1") return { beforeFiles: [] };
+    return {
+      beforeFiles: [{
+        source: "/monitor-ransomware/alerts",
+        destination: "https://167.148.33.54/ransomware-alerts.json",
+      }],
+    };
+  },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      {
+        source: "/monitor-ransomware/alerts",
+        headers: [{ key: "x-vercel-enable-rewrite-caching", value: "1" }],
+      },
+      {
+        source: "/monitor-ransomware/:path*",
+        headers: [{
+          key: "Content-Security-Policy",
+          value: "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+        }],
+      },
+    ];
   },
   /**
    * Cualquier host `*.vercel.app` que sirva producción es un duplicado del
