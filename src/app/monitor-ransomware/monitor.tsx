@@ -145,16 +145,6 @@ export function Monitor() {
   return (
     <section data-ransomware-monitor className={styles.monitor} aria-label="Mapa de actividad de ransomware">
       <div className={styles.shell}>
-        <div className={styles.toolbar}>
-          {failed && <span role="status">Historial no disponible</span>}
-          <select aria-label="Periodo por mes" value={activeMonth} disabled={!availableMonths.length}
-            onChange={(event) => setChosenMonth(event.target.value)}>
-            {!availableMonths.length && <option value="">{feed ? "Sin datos" : "Cargando…"}</option>}
-            {availableMonths.map((month) => (
-              <option key={month} value={month}>{months.format(new Date(`${month}-01T00:00:00Z`))}</option>
-            ))}
-          </select>
-        </div>
         <div className={styles.today} aria-label="Presuntas víctimas de hoy">
           <span className={styles.todayLabel}>Presuntas víctimas de hoy</span>
           {todaysAlerts.length > 0 ? (
@@ -188,9 +178,31 @@ export function Monitor() {
         </div>
         <div className={styles.stage}>
           <div ref={leftRail} className={styles.cards} tabIndex={left.length ? 0 : undefined} aria-label="Grupos activos, columna izquierda">{cards(left)}</div>
-          <World key={activeMonth} left={left} right={right} />
+          <World key={activeMonth} left={left} right={right} toolbar={
+              <div className={styles.toolbar}>
+                {failed && <span role="status">Historial no disponible</span>}
+                <select aria-label="Periodo por mes" value={activeMonth} disabled={!availableMonths.length}
+                  onChange={(event) => setChosenMonth(event.target.value)}>
+                  {!availableMonths.length && <option value="">{feed ? "Sin datos" : "Cargando…"}</option>}
+                  {availableMonths.map((month) => (
+                    <option key={month} value={month}>{months.format(new Date(`${month}-01T00:00:00Z`))}</option>
+                  ))}
+                </select>
+              </div>
+          } />
           <div ref={rightRail} className={styles.cards} tabIndex={right.length ? 0 : undefined} aria-label="Grupos activos, columna derecha">{cards(right)}</div>
         </div>
+        <footer className={styles.notice} aria-label="Aviso del monitor">
+          <p>
+            Este monitor tiene fines educativos y recopila información de fuentes públicas.
+            Las menciones son afirmaciones de terceros y deben tratarse como reportes de presuntas víctimas.
+            CyberColibríes no verifica estas afirmaciones ni se hace responsable de su contenido o del uso de esta información.
+          </p>
+          <p>
+            Gracias a <a href="https://www.ransomlook.io/">RansomLook</a> y{" "}
+            <a href="https://ransomware.live/">Ransomware.live</a> por su aporte a la comunidad.
+          </p>
+        </footer>
       </div>
     </section>
   );
