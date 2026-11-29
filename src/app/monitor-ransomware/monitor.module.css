@@ -184,6 +184,7 @@ a.card:is(:hover, :focus-visible) .telegramIcon { opacity: 1; }
   color: #A8C9DB;
 }
 .notice p { margin: 0; }
+.notice .period { flex-basis: 100%; text-align: end; font-variant-numeric: tabular-nums; }
 .notice a { color: var(--cyan); text-decoration: underline; text-underline-offset: .15em; }
 .notice a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 @media (max-width: 680px) {

@@ -181,6 +181,14 @@ export function Monitor() {
           <div ref={rightRail} className={styles.cards} tabIndex={right.length ? 0 : undefined} aria-label="Grupos activos, columna derecha">{cards(right)}</div>
         </div>
         <footer className={styles.notice} aria-label="Aviso del monitor">
+          {firstDay && today && (
+            <p className={styles.period}>
+              Periodo mostrado · {calendarDate.formatRange(
+                new Date(`${firstDay}T00:00:00Z`),
+                new Date(`${today}T00:00:00Z`),
+              )}
+            </p>
+          )}
           <p>
             Este monitor tiene fines educativos y recopila información de fuentes públicas.
             Las menciones son afirmaciones de terceros y deben tratarse como reportes de presuntas víctimas.
