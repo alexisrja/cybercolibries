@@ -77,7 +77,8 @@ export function Monitor() {
       setToday(mexicoDay.format());
       try {
         const response = await fetch("/monitor-ransomware/alerts", {
-          cache: "no-store", signal: controller.signal,
+          cache: process.env.NODE_ENV === "production" ? "default" : "no-store",
+          signal: controller.signal,
         });
         if (!response.ok) throw new Error("Historial no disponible");
         const next: Feed = await response.json();
