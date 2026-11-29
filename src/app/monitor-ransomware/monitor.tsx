@@ -190,11 +190,8 @@ export function Monitor() {
             </p>
           )}
           <p>
-            Este monitor tiene fines educativos y recopila información de fuentes públicas.
-            Las menciones son afirmaciones de terceros y deben tratarse como reportes de presuntas víctimas.
-            CyberColibríes no verifica estas afirmaciones ni se hace responsable de su contenido o del uso de esta información.
-          </p>
-          <p>
+            Monitor educativo con información pública sobre presuntas víctimas.
+            CyberColibríes no se responsabiliza por las afirmaciones de terceros ni por el uso de la información.
             Gracias a <a href="https://www.ransomlook.io/">RansomLook</a> y{" "}
             <a href="https://ransomware.live/">Ransomware.live</a> por su aporte a la comunidad.
           </p>
