@@ -57,9 +57,11 @@ function useAutoScroll(period: string) {
     rail.scrollTop = 0;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const timer = setInterval(() => {
-      const limit = rail.scrollHeight - rail.clientHeight;
-      if (!limit || motion.matches || document.hidden || rail.matches(":hover, :focus-within")) return;
-      rail.scrollTop = rail.scrollTop >= limit ? 0 : rail.scrollTop + 1;
+      if (rail.scrollHeight <= rail.clientHeight || motion.matches || document.hidden
+        || rail.matches(":hover, :focus-within")) return;
+      const previous = rail.scrollTop;
+      rail.scrollTop = previous + 1;
+      if (rail.scrollTop === previous) rail.scrollTop = 0;
     }, 32);
     return () => clearInterval(timer);
   }, [period]);
