@@ -29,6 +29,7 @@ export function World({ left, right, feedUnavailable, periodLabel }: {
   periodLabel: string;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const markers = useRef(new Map<string, Marker>());
   const [features, setFeatures] = useState<Feature[]>([]);
   const [failed, setFailed] = useState(false);
 
@@ -94,14 +95,7 @@ export function World({ left, right, feedUnavailable, periodLabel }: {
     const mapCanvas = canvas.current;
     const world = mapCanvas?.parentElement;
     const rails = [world?.previousElementSibling, world?.nextElementSibling];
-    const points = new Map<string, Marker>();
-    for (const alert of [...left, ...right]) {
-      const point = alert.country && destinations.get(alert.country);
-      if (!point || !alert.country) continue;
-      const marker = points.get(alert.country) ?? { point, alerts: new Set<string>() };
-      marker.alerts.add(alert.id);
-      points.set(alert.country, marker);
-    }
+    const points = markers.current;
     function visibleConnections() {
       if (!mapCanvas) return [];
       const bounds = mapCanvas.getBoundingClientRect();
@@ -155,51 +149,58 @@ export function World({ left, right, feedUnavailable, periodLabel }: {
 
     let frame = 0;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function drawMarker({ point: end, alerts }: Marker) {
-      map.globalAlpha = 1;
-      map.shadowBlur = 22;
-      map.shadowColor = "#E64B8E";
-      const halo = map.createRadialGradient(...end, 0, ...end, 22);
-      halo.addColorStop(0, "#E64B8EBB");
-      halo.addColorStop(1, "#E64B8E00");
-      map.fillStyle = halo;
-      map.beginPath();
-      map.arc(...end, 22, 0, Math.PI * 2);
-      map.fill();
-      map.fillStyle = "#E64B8E";
-      map.beginPath();
-      map.arc(...end, 5, 0, Math.PI * 2);
-      map.fill();
-      map.fillStyle = "#F0FCFF";
-      map.beginPath();
-      map.arc(...end, 2.3, 0, Math.PI * 2);
-      map.fill();
-      if (alerts.size > 1) {
-        const count = String(alerts.size);
-        map.shadowBlur = 0;
-        map.font = "700 10px system-ui, sans-serif";
-        map.textAlign = "center";
-        const badgeWidth = Math.max(16, map.measureText(count).width + 8);
-        const badgeX = Math.min(width - badgeWidth - 1, end[0] + 7);
-        const badgeY = Math.max(1, end[1] - 17);
-        map.beginPath();
-        map.roundRect(badgeX, badgeY, badgeWidth, 15, 5);
-        map.fillStyle = "#011432";
-        map.fill();
-        map.lineWidth = 1;
-        map.strokeStyle = "#E64B8E";
-        map.stroke();
-        map.fillStyle = "#FFD8E9";
-        map.fillText(count, badgeX + badgeWidth / 2, badgeY + 11);
-      }
+    function recordImpact(id: string, country: string, point: Point) {
+      const marker = points.get(country) ?? { point, alerts: new Set<string>() };
+      marker.alerts.add(id);
+      points.set(country, marker);
+      return marker;
     }
 
-    for (const marker of points.values()) drawMarker(marker);
+    function drawMarker({ point: end, alerts }: Marker) {
+      if (!ctx) return;
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 22;
+      ctx.shadowColor = "#E64B8E";
+      const halo = ctx.createRadialGradient(...end, 0, ...end, 22);
+      halo.addColorStop(0, "#E64B8EBB");
+      halo.addColorStop(1, "#E64B8E00");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(...end, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#E64B8E";
+      ctx.beginPath();
+      ctx.arc(...end, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#F0FCFF";
+      ctx.beginPath();
+      ctx.arc(...end, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+      if (alerts.size > 1) {
+        const count = String(alerts.size);
+        ctx.shadowBlur = 0;
+        ctx.font = "700 10px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        const badgeWidth = Math.max(16, ctx.measureText(count).width + 8);
+        const badgeX = Math.min(width - badgeWidth - 1, end[0] + 7);
+        const badgeY = Math.max(1, end[1] - 17);
+        ctx.beginPath();
+        ctx.roundRect(badgeX, badgeY, badgeWidth, 15, 5);
+        ctx.fillStyle = "#011432";
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "#E64B8E";
+        ctx.stroke();
+        ctx.fillStyle = "#FFD8E9";
+        ctx.fillText(count, badgeX + badgeWidth / 2, badgeY + 11);
+      }
+    }
 
     function render(time: number) {
       if (!ctx) return;
       ctx.clearRect(0, 0, width, height);
       ctx.drawImage(base, 0, 0);
+      for (const point of points.values()) drawMarker(point);
       for (const [id, flight] of flights) {
         const { start, end, control, launched, country, victim } = flight;
         const elapsed = time - launched;
@@ -249,6 +250,7 @@ export function World({ left, right, feedUnavailable, periodLabel }: {
           if (!flight.impacted) {
             flight.impacted = true;
             latestImpact.set(country, id);
+            drawMarker(recordImpact(id, country, end));
           }
           if (impactTime >= labelDuration) continue;
           if (latestImpact.get(country) === id) {
@@ -308,7 +310,10 @@ export function World({ left, right, feedUnavailable, periodLabel }: {
       for (const { id, element, ...connection } of connections) {
         if (visible.has(id) || flights.has(id)) continue;
         needsPaint = true;
-        if (reduced) continue;
+        if (reduced) {
+          recordImpact(id, connection.country, connection.end);
+          continue;
+        }
         latestFlight = id;
         flights.set(id, { ...connection, launched });
         element.animate([
