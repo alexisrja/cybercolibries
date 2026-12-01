@@ -105,7 +105,21 @@ export function World({ left, right, feedUnavailable, periodLabel }: {
         const rail = rails[sideIndex];
         if (!rail) return [];
         const railBounds = rail.getBoundingClientRect();
-        return side.flatMap((alert, index) => {
+        let first = 0;
+        let endIndex = rail.children.length;
+        while (first < endIndex) {
+          const middle = Math.floor((first + endIndex) / 2);
+          if (rail.children[middle].getBoundingClientRect().top < railBounds.top - .5) first = middle + 1;
+          else endIndex = middle;
+        }
+
+        const visibleIndices = [];
+        for (let index = first; index < rail.children.length; index++) {
+          if (rail.children[index].getBoundingClientRect().bottom > railBounds.bottom + .5) break;
+          visibleIndices.push(index);
+        }
+        return visibleIndices.flatMap((index) => {
+          const alert = side[index];
           if (!alert.country) return [];
           const end = destinations.get(alert.country);
           const element = rail.children[index];
