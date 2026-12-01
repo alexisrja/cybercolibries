@@ -75,7 +75,7 @@ def build_feed(state, excluded, public_channel=None):
     monthly_groups = set()
     visible = []
     for alert in alerts:
-        slot = (alert["date"][:7], alert["group"])
+        slot = (alert["date"][:7], alert["group"], alert["country"])
         if alert["date"] == today or slot not in monthly_groups:
             visible.append(alert)
         monthly_groups.add(slot)
