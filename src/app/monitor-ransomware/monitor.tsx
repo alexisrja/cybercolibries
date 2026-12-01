@@ -114,13 +114,10 @@ export function Monitor() {
   const rightRail = useAutoScroll(firstDay);
   const todaysAlerts = (feed?.alerts ?? []).filter(({ date }) => dayOf(date) === today);
 
-  const latest = new Map<string, Alert>();
-  for (const alert of feed?.alerts ?? []) {
-    const day = dayOf(alert.date);
-    const slot = JSON.stringify([alert.group, alert.country]);
-    if (day >= firstDay && day <= today && !latest.has(slot)) latest.set(slot, alert);
-  }
-  const displayedGroups = [...latest.values()];
+  const displayedGroups = (feed?.alerts ?? []).filter(({ date }) => {
+    const day = dayOf(date);
+    return day >= firstDay && day <= today;
+  });
   const middle = Math.ceil(displayedGroups.length / 2);
   const left = displayedGroups.slice(0, middle);
   const right = displayedGroups.slice(middle);
