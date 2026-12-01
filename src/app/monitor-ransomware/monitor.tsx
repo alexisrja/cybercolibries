@@ -117,7 +117,8 @@ export function Monitor() {
   const latest = new Map<string, Alert>();
   for (const alert of feed?.alerts ?? []) {
     const day = dayOf(alert.date);
-    if (day >= firstDay && day <= today && !latest.has(alert.group)) latest.set(alert.group, alert);
+    const slot = JSON.stringify([alert.group, alert.country]);
+    if (day >= firstDay && day <= today && !latest.has(slot)) latest.set(slot, alert);
   }
   const displayedGroups = [...latest.values()];
   const middle = Math.ceil(displayedGroups.length / 2);
@@ -138,12 +139,12 @@ export function Monitor() {
         </>
       );
       return alert.telegramUrl ? (
-        <a key={alert.group} className={styles.card} href={alert.telegramUrl}
+        <a key={alert.id} className={styles.card} href={alert.telegramUrl}
           target="_blank" rel="noopener noreferrer" aria-label={`Ver alerta de ${alert.victim} en Telegram`}>
           <Send className={styles.telegramIcon} size={15} aria-hidden="true" />
           {details}
         </a>
-      ) : <div key={alert.group} className={styles.card}>{details}</div>;
+      ) : <div key={alert.id} className={styles.card}>{details}</div>;
     });
   }
 
