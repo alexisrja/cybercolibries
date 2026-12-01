@@ -1,7 +1,7 @@
 """Publish a read-only projection of completed collector alerts."""
 
 import argparse
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 import hashlib
 import json
 import os
@@ -71,15 +71,10 @@ def build_feed(state, excluded, public_channel=None):
     # Sorting by date alone preserves the collector's sequence among same-day records.
     alerts.reverse()
     alerts.sort(key=lambda alert: alert["date"], reverse=True)
-    today = datetime.now(MEXICO_CITY).date().isoformat()
-    monthly_groups = set()
-    visible = []
-    for alert in alerts:
-        slot = (alert["date"][:7], alert["group"], alert["country"])
-        if alert["date"] == today or slot not in monthly_groups:
-            visible.append(alert)
-        monthly_groups.add(slot)
-    return {"mode": "history", "alerts": visible}
+    today = datetime.now(MEXICO_CITY).date()
+    first = (today - timedelta(days=29)).isoformat()
+    last = today.isoformat()
+    return {"mode": "history", "alerts": [row for row in alerts if first <= row["date"] <= last]}
 
 
 def main():
